@@ -120,7 +120,7 @@ Available Seats = Total Seats - Confirmed Tickets
     "location": "Dhaka",
     "total_seats": 60,
     "available_seats": 52,
-    "price": "900.00",
+     "price": "1000.00",
     "organizer_id": 1,
     "created_at": "2026-11-28T15:36:44.490Z",
     "updated_at": "2026-12-03T04:32:31.479Z"
@@ -409,7 +409,45 @@ After Organizer ID 4 cancelled Booking ID 15, the database showed:
 The 2 seats were successfully restored.
 
 ---
+Test 9: Organizer Cannot Book Their Own Event
 
+Purpose: Verify that an organizer cannot book their own event.
+
+Login Account:
+
+Email: sarah@eventhive.com
+Pass : securePassword123
+Role: Organizer
+
+Authentication:
+Logged in using the organizer account and used the generated JWT token in the Authorization header.
+
+**Request:**
+- Method: `POST`
+- Endpoint: `https://deploy-olive-phi-50.vercel.app/api/v1/bookings`
+
+
+**Request Body:**
+```json
+{
+  "event_id": 1,
+  "tickets_booked": 2
+}
+```
+
+**Response:**
+```json
+{
+  "success": false,
+  "message": "You cannot book your own event"
+}
+```
+
+**Observed Result:**
+
+The API successfully rejected the booking request because the logged-in organizer owns the requested event. No booking was created.
+
+**Status:** Passed
 
 
 
