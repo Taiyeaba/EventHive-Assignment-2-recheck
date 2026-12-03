@@ -244,7 +244,7 @@ Organizer নিজের তৈরি confirmed booking-বিহীন Event �
    "role": "attendee"
 }
 
-er token use koresi
+I used this account’s Bearer Token for authentication.
 
 
 **Method:** POST
@@ -341,7 +341,7 @@ The 2 cancelled seats were successfully restored.
   "role": "organizer"
 }
 
-eita diye check
+now , I used this account’s Bearer Token for authentication.
 
 **Method:** POST
 
