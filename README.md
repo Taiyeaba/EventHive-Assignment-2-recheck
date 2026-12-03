@@ -33,7 +33,7 @@
       "email": "sarah@eventhive.com",
       "role": "organizer"
     },
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6Im9yZ2FuaXplciIsImlhdCI6MTc5NjI3MTQxNywiZXhwIjoxNzk2ODc2MjE3fQ.NQmq2Nr2_nI0SM9MmB68SBNAu-sONSf9yuBal8fLYzc"
+    "token": ""
   }
 }
 
