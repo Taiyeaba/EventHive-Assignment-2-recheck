@@ -1,3 +1,5 @@
+# Problem-1
+
 ## Update Event API — Verification Report
 
 ### API Information
@@ -132,6 +134,283 @@ Available Seats = Total Seats - Confirmed Tickets
 
 The available seats remained unchanged after updating only the price.
 
-### Conclusion
+# Problem-2
 
-All three scenarios were tested against the deployed API. The observed results follow the assignment's seat calculation rules for the current database records.
+# Delete Event API — Complete Testing Report
+
+```json
+{
+
+  "email": "tanjim@eventhive.com",
+  "password": "securePasswddsord123"
+}
+
+```
+**Important:** উপরের Email দিয়ে Login করে যে JWT Token পাওয়া যাবে, সেটিই নিচের সব Delete API Test-এ Bearer Token হিসেবে ব্যবহার করতে হবে।
+
+---
+
+## Test 1 — Prevent Deleting an Event with Confirmed Bookings
+
+**Purpose:** Verify that an event cannot be deleted if it has confirmed bookings.
+
+**Method:** `DELETE`
+
+**Request URL:**
+
+`https://deploy-olive-phi-50.vercel.app/api/v1/events/9`
+
+**Authorization:** Bearer Token (Login response থেকে পাওয়া Token)
+
+**Actual Response:**
+
+```json
+{
+  "success": false,
+  "message": "Cannot delete event with confirmed bookings"
+}
+```
+
+**Result: PASSED**
+
+Confirmed bookings থাকা Event Delete করা যায়নি। API সঠিকভাবে deletion reject করেছে।
+
+---
+
+## Test 2 — Owner Deletes Their Own Event
+
+**Purpose:** Verify that an organizer can delete their own event when it has no confirmed bookings.
+
+**Method:** `DELETE`
+
+**Request URL:**
+
+` https://deploy-olive-phi-50.vercel.app/api/v1/events/15`
+
+**Authorization:** Bearer Token (একই Login Token)
+
+**Actual Response:**
+
+```json
+{
+  "success": true,
+  "message": "Event deleted successfully",
+  "data": null
+}
+
+```
+
+**Result: PASSED**
+
+Organizer নিজের তৈরি confirmed booking-বিহীন Event সফলভাবে Delete করতে পেরেছে।
+
+---
+
+##  Examiner's Suggested Test — Delete Event ID 14
+
+**Method:** `DELETE`
+
+**Request URL:**
+
+`https://deploy-olive-phi-50.vercel.app/api/v1/events/14`
+
+**Authorization:** Bearer Token (একই Login Token)
+
+**Body:** Empty
+
+**Expected Status:** `200 OK`
+
+**Expected Response:**
+
+```json
+{
+  "success": true,
+  "message": "Event deleted successfully",
+  "data": null
+}
+```
+# problem -3 
+
+## Booking Module — Examiner Issues, Fixes & Final Verification
+
+
+
+#### Test 1 — Attendee Books 2 Tickets
+
+{
+  "name": "toiba",
+  "email": "toiba@eventhive.com",
+  "password": "scuredsfdPasswddsord123",
+   "role": "attendee"
+}
+
+er token use koresi
+
+
+**Method:** POST
+
+**Endpoint:** `https://deploy-olive-phi-50.vercel.app/api/v1/bookings`
+
+**Request Body:**
+
+```json
+{
+  "event_id": 1,
+  "tickets_booked": 2
+}
+```
+
+**Result:** Booking created successfully.
+
+```json
+{
+  "success": true,
+  "message": "Tickets booked successfully",
+  "data": {
+    "id": 14,
+    "event_id": 1,
+    "attendee_id": 5,
+    "tickets_booked": 2,
+    "total_price": "2000.00",
+    "status": "confirmed",
+    "created_at": "2026-12-03T06:41:03.455Z",
+    "updated_at": "2026-12-03T06:41:03.455Z"
+  }
+}
+```
+
+#### Test 2 — Available Seats Decrease
+
+After booking 2 tickets for Event ID 1, the Neon PostgreSQL database showed:
+
+| Field | Value |
+|---|---:|
+| total_seats | 60 |
+| available_seats | 50 |
+
+The available seats decreased by 2 after booking.
+
+#### Test 3 — My Bookings List
+
+**Method:** GET
+
+**Endpoint:** `https://deploy-olive-phi-50.vercel.app/api/v1/bookings`
+
+The API successfully returned the authenticated user's bookings.
+
+#### Test 4 — Attendee Cancels Their Booking
+
+**Method:** PATCH
+
+**Endpoint:** `https://deploy-olive-phi-50.vercel.app/api/v1/bookings/14/cancel`
+
+```json
+{
+  "success": true,
+  "message": "Booking cancelled successfully",
+  "data": {
+    "id": 14,
+    "event_id": 1,
+    "attendee_id": 5,
+    "tickets_booked": 2,
+    "total_price": "2000.00",
+    "status": "cancelled",
+    "created_at": "2026-12-03T06:41:03.455Z",
+    "updated_at": "2026-12-03T06:46:06.820Z"
+  }
+}
+```
+
+#### Test 5 — Available Seats Restored After Cancellation
+
+Database verification for Event ID 1:
+
+| Stage | available_seats |
+|---|---:|
+| Before cancellation | 50 |
+| After cancellation | 52 |
+
+The 2 cancelled seats were successfully restored.
+
+#### Test 6 — Organizer Books Another Organizer's Event
+
+{
+  "name": "tanjim",
+  "email": "tanjim@eventhive.com",
+  "password": "securePasswddsord123",
+  "role": "organizer"
+}
+
+eita diye check
+
+**Method:** POST
+
+**Endpoint:** `https://deploy-olive-phi-50.vercel.app/api/v1/bookings`
+
+**Request Body:**
+
+```json
+{
+  "event_id": 1,
+  "tickets_booked": 2
+}
+```
+
+```json
+{
+  "success": true,
+  "message": "Tickets booked successfully",
+  "data": {
+    "id": 15,
+    "event_id": 1,
+    "attendee_id": 4,
+    "tickets_booked": 2,
+    "total_price": "2000.00",
+    "status": "confirmed",
+    "created_at": "2026-12-03T06:52:00.715Z",
+    "updated_at": "2026-12-03T06:52:00.715Z"
+  }
+}
+```
+
+This confirms that an organizer can book another organizer's event.
+
+#### Test 7 — Organizer Cancels Their Own Booking
+
+**Method:** PATCH
+
+**Endpoint:** `/deploy-olive-phi-50.vercel.app/api/v1/bookings/15/cancel`
+```json
+{
+  "success": true,
+  "message": "Booking cancelled successfully",
+  "data": {
+    "id": 15,
+    "event_id": 1,
+    "attendee_id": 4,
+    "tickets_booked": 2,
+    "total_price": "2000.00",
+    "status": "cancelled",
+    "created_at": "2026-12-03T06:52:00.715Z",
+    "updated_at": "2026-12-03T06:53:35.657Z"
+  }
+}
+```
+
+#### Test 8 — Organizer Cancellation Restores Available Seats
+
+After Organizer ID 4 cancelled Booking ID 15, the database showed:
+
+| Field | Value |
+|---|---:|
+| total_seats | 60 |
+| available_seats | 52 |
+
+The 2 seats were successfully restored.
+
+---
+
+
+
+
+
